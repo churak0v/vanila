@@ -13,11 +13,15 @@ Requirements:
   - PORT=3001
   - ADMIN_PASSWORD=<set a strong password>
 - Start the app with a persistent process manager such as pm2.
-- Make the app available through Nginx on my domain.
-- Configure Nginx to proxy traffic to http://127.0.0.1:3001.
+- Configure the project for the domain vanila.pro.
+- Use Caddy instead of Nginx.
+- Before changing config, verify the actual Caddy config path under /etc.
+- First check /etc/caddy/Caddyfile.
+- If that file does not exist, find the active Caddy config file in /etc and use it.
+- Configure Caddy to serve vanila.pro and proxy traffic to http://127.0.0.1:3001.
 - Verify that /api/health returns 200 OK.
 - Verify that the homepage and /admin.html open successfully.
-- If pm2 or nginx is missing, install and configure them.
+- If pm2 or caddy is missing, install and configure them.
 - At the end, print:
   - which files were changed
   - which commands were run
@@ -31,4 +35,12 @@ Minimal server commands Codex can use as a baseline:
 npm install
 NODE_ENV=production PORT=3001 ADMIN_PASSWORD='change-me' pm2 start server.js --name vanila
 pm2 save
+```
+
+Example Caddy block:
+
+```caddy
+vanila.pro {
+  reverse_proxy 127.0.0.1:3001
+}
 ```
