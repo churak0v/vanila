@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>UrbanYield — Vanila</title>
+  <meta name="theme-color" content="#F6F5FA" />
+  <link rel="stylesheet" href="../styles.css?v=13" />
+  <script>(function(){try{var t=localStorage.getItem('vanila-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})()</script>
+</head>
+<body>
+
+  <div class="progress" data-progress aria-hidden="true"></div>
+
+  <header class="nav" data-nav>
+    <a href="../index.html" class="nav__brand"><span class="nav__wordmark">Vanilla</span></a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="../index.html#projects" data-i18n="nav.projects">Проекты</a>
+      <a href="../index.html#how" data-i18n="nav.how">Как это работает</a>
+      <a href="../index.html#about" data-i18n="nav.about">О нас</a>
+      <a href="../index.html#contact" data-i18n="nav.contact">Контакт</a>
+    </nav>
+    <div class="nav__cta">
+      <button class="lang-toggle" type="button" data-lang-toggle aria-label="Switch language"><span data-lang-label>EN</span></button>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="sun"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+      <a class="btn btn--ghost" href="../index.html#contact" data-i18n="nav.sell">Продать проект</a>
+      <a class="btn btn--solid btn--magnetic" href="../index.html#projects" data-i18n="nav.browse">Смотреть проекты</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobileMenu" data-menu-toggle>
+      <svg class="nav__icon" viewBox="0 0 18 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line class="l1" x1="0" y1="1.5" x2="18" y2="1.5"/><line class="l2" x1="0" y1="6.5" x2="18" y2="6.5"/><line class="l3" x1="0" y1="11.5" x2="18" y2="11.5"/></svg>
+    </button>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu" data-mobile-menu hidden>
+    <nav aria-label="Mobile">
+      <a href="../index.html#projects" data-i18n="nav.projects">Проекты</a>
+      <a href="../index.html#how" data-i18n="nav.how">Как это работает</a>
+      <a href="../index.html#about" data-i18n="nav.about">О нас</a>
+      <a href="../index.html#contact" data-i18n="nav.contact">Контакт</a>
+    </nav>
+    <div class="mobile-menu__toggles">
+      <button class="lang-toggle" type="button" data-lang-toggle aria-label="Switch language"><span data-lang-label>EN</span></button>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
+    </div>
+    <div class="mobile-menu__cta">
+      <a class="btn btn--ghost" href="../index.html#contact" data-i18n="nav.sell">Продать проект</a>
+      <a class="btn btn--solid" href="../index.html#projects" data-i18n="nav.browse">Смотреть проекты</a>
+    </div>
+  </div>
+
+  <main class="pd" data-project-id="atelier-index">
+    <a class="pd__back" href="../index.html#projects">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      <span data-i18n="pd.back">Назад к проектам</span>
+    </a>
+
+    <header class="pd__head">
+      <div>
+        <div class="pd__category" data-pd-chips></div>
+        <h1 class="pd__title" data-split data-pd-title>UrbanYield</h1>
+        <p class="pd__positioning" data-pd-positioning></p>
+      </div>
+      <div class="pd__hero" data-pd-hero>
+        <div><span class="chip chip--ghost" data-pd-status></span></div>
+        <h3 data-pd-hero-title></h3>
+        <div class="pd__herostat">
+          <span data-i18n="pd.budget">Входной бюджет</span>
+          <strong data-pd-budget></strong>
+        </div>
+      </div>
+    </header>
+
+    <div class="pd__cover"></div>
+
+    <div class="pd__body">
+      <div>
+        <section class="pd__section">
+          <h2 data-pd-s1h></h2>
+          <p data-pd-s1p1></p>
+          <p data-pd-s1p2></p>
+        </section>
+        <section class="pd__section">
+          <h2 data-pd-s2h></h2>
+          <ul class="pd__list" data-pd-s2list></ul>
+        </section>
+        <section class="pd__section">
+          <h2 data-pd-s3h></h2>
+          <p data-pd-s3p></p>
+        </section>
+        <section class="pd__section">
+          <h2 data-pd-s4h></h2>
+          <p data-pd-s4p></p>
+        </section>
+        <section class="pd__section">
+          <h2 data-pd-s5h></h2>
+          <p data-pd-s5p></p>
+        </section>
+      </div>
+
+      <aside class="pd__aside">
+        <div class="pd__card">
+          <h3 data-i18n="pd.metrics">Ключевые метрики</h3>
+          <ul class="pd__metrics">
+            <li>
+              <span class="metric__label"><span data-i18n="metric.autonomy">Автономность</span><button class="metric__info" type="button">i<span class="metric__tooltip" data-i18n="metric.autonomy.tip"></span></button></span>
+              <span class="metrics__bar" data-pd-score data-score="3" data-pd-score="autonomy"><i></i><i></i><i></i><i></i><i></i></span>
+            </li>
+            <li>
+              <span class="metric__label"><span data-i18n="metric.complexity">Сложность запуска</span><button class="metric__info" type="button">i<span class="metric__tooltip" data-i18n="metric.complexity.tip"></span></button></span>
+              <span class="metrics__bar" data-pd-score data-score="3" data-pd-score="complexity"><i></i><i></i><i></i><i></i><i></i></span>
+            </li>
+            <li>
+              <span class="metric__label"><span data-i18n="metric.revenue">Потенциал выручки</span><button class="metric__info" type="button">i<span class="metric__tooltip" data-i18n="metric.revenue.tip"></span></button></span>
+              <span class="metrics__bar" data-pd-score data-score="3" data-pd-score="revenue"><i></i><i></i><i></i><i></i><i></i></span>
+            </li>
+            <li>
+              <span class="metric__label"><span data-i18n="metric.scalability">Масштабируемость</span><button class="metric__info" type="button">i<span class="metric__tooltip" data-i18n="metric.scalability.tip"></span></button></span>
+              <span class="metrics__bar" data-pd-score data-score="3" data-pd-score="scalability"><i></i><i></i><i></i><i></i><i></i></span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="pd__cta">
+          <h3 data-pd-cta-title></h3>
+          <p data-pd-cta-text></p>
+          <form class="pd__form" data-project-form="Atelier Index" novalidate>
+            <input type="text" name="name" data-i18n-placeholder="form.name" placeholder="Ваше имя" />
+            <input type="text" name="contact" placeholder="@telegram" />
+            <label class="form__consent"><input type="checkbox" name="consent" required /><span data-i18n="form.consent">Я согласен на обработку персональных данных</span></label>
+            <button type="submit" class="btn btn--solid btn--lg" style="background:var(--vanila);color:var(--eerie);" data-pd-cta-btn>Запросить детали</button>
+            <span class="pd__form-hint" data-project-hint></span>
+          </form>
+        </div>
+      </aside>
+    </div>
+
+    <div class="pd__buy">
+      <div>
+        <h2 data-i18n="pd.buy.title">Купить здесь и сейчас.</h2>
+        <p data-i18n="pd.buy.text">Оставьте Telegram — пришлём полный пакет лота.</p>
+      </div>
+      <div class="pd__buy-action">
+        <form class="pd__buy-form" data-buy-form="Atelier Index" novalidate>
+          <input type="text" name="contact" placeholder="@telegram" />
+          <label class="form__consent"><input type="checkbox" name="consent" required /><span data-i18n="form.consent">Я согласен на обработку персональных данных</span></label>
+          <button type="submit" class="btn btn--solid" data-i18n="pd.buy.btn">Купить сейчас</button>
+        </form>
+        <span class="pd__buy-hint" data-buy-hint></span>
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__top">
+      <div class="foot__brand">
+        <div class="nav__brand"><span class="nav__wordmark">Vanilla</span></div>
+        <p data-i18n="foot.tagline">Цифровые проекты, готовые к запуску или перепродаже.</p>
+      </div>
+      <div class="foot__cols">
+        <div>
+          <h4 data-i18n="foot.col1">Навигация</h4>
+          <a href="../index.html#projects" data-i18n="nav.projects">Проекты</a>
+          <a href="../index.html#how" data-i18n="nav.how">Как это работает</a>
+          <a href="../index.html#about" data-i18n="nav.about">О нас</a>
+        </div>
+        <div>
+          <h4 data-i18n="foot.col2">Работа с нами</h4>
+          <a href="../index.html#contact" data-i18n="foot.buy">Купить проект</a>
+          <a href="../index.html#contact" data-i18n="foot.sell">Продать проект</a>
+          <a href="../index.html#contact" data-i18n="foot.partnerships">Партнёрство</a>
+        </div>
+        <div>
+          <h4 data-i18n="foot.col3">Контакты</h4>
+          <a href="https://t.me/nser_ru" target="_blank" rel="noopener" class="foot__tg"><svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.833.941z"/></svg>t.me/nser_ru</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot__bottom">
+      <span data-i18n="foot.copy">© 2026 Vanila. Все лоты носят ознакомительный характер.</span>
+      <span data-i18n="foot.note">Используя сайт, вы принимаете условия публичной оферты.</span>
+    </div>
+  </footer>
+
+  <script src="../projects-data.js" defer></script>
+  <script src="../script.js?v=6" defer></script>
+  <script src="../pd.js?v=1" defer></script>
+</body>
+</html>

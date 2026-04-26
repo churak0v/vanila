@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Vanila — a storefront of ready-to-buy digital projects</title>
+  <meta name="description" content="Vanila curates, packages and sells ready-to-launch digital projects — with clear positioning, launch logic and operating metrics." />
+  <meta name="theme-color" content="#F6F5FA" />
+
+  <meta property="og:title" content="Vanila — a storefront of ready-to-buy digital projects" />
+  <meta property="og:description" content="Curated digital projects, ready to launch or resell." />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="styles.css?v=13" />
+
+  <!-- prevent theme flash -->
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('vanila-theme');
+        if (t === 'dark') document.documentElement.setAttribute('data-theme','dark');
+      } catch(e){}
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- scroll progress -->
+  <div class="progress" data-progress aria-hidden="true"></div>
+
+  <!-- ============== HEADER ============== -->
+  <header class="nav" data-nav>
+    <a href="/" class="nav__brand" aria-label="Vanilla — home">
+      <span class="nav__wordmark">Vanilla</span>
+    </a>
+
+    <nav class="nav__links" aria-label="Primary">
+      <a href="#projects" data-i18n="nav.projects">Projects</a>
+      <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#about" data-i18n="nav.about">About</a>
+      <a href="#contact" data-i18n="nav.contact">Contact</a>
+    </nav>
+
+    <div class="nav__cta">
+      <button class="lang-toggle" type="button" data-lang-toggle aria-label="Switch language">
+        <span data-lang-label>RU</span>
+      </button>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="sun"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+      <a class="btn btn--ghost" href="#contact" data-i18n="nav.sell">Sell your project</a>
+      <a class="btn btn--solid btn--magnetic" href="#projects" data-i18n="nav.browse">Browse projects</a>
+    </div>
+
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobileMenu" data-menu-toggle>
+      <svg class="nav__icon" viewBox="0 0 18 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line class="l1" x1="0" y1="1.5" x2="18" y2="1.5"/><line class="l2" x1="0" y1="6.5" x2="18" y2="6.5"/><line class="l3" x1="0" y1="11.5" x2="18" y2="11.5"/></svg>
+    </button>
+  </header>
+
+  <!-- mobile menu -->
+  <div class="mobile-menu" id="mobileMenu" data-mobile-menu hidden>
+    <nav aria-label="Mobile">
+      <a href="#projects" data-i18n="nav.projects">Projects</a>
+      <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#about" data-i18n="nav.about">About</a>
+      <a href="#contact" data-i18n="nav.contact">Contact</a>
+    </nav>
+    <div class="mobile-menu__toggles">
+      <button class="lang-toggle" type="button" data-lang-toggle aria-label="Switch language">
+        <span data-lang-label>RU</span>
+      </button>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="sun"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+    </div>
+    <div class="mobile-menu__cta">
+      <a class="btn btn--ghost" href="#contact" data-i18n="nav.sell">Sell your project</a>
+      <a class="btn btn--solid" href="#projects" data-i18n="nav.browse">Browse projects</a>
+    </div>
+  </div>
+
+  <main>
+
+    <!-- ============== HERO ============== -->
+    <section class="hero">
+      <div class="hero__inner">
+
+
+        <h1 class="hero__title" data-split data-i18n="hero.title">
+          Curated digital projects, ready to launch or resell.
+        </h1>
+
+        <p class="hero__sub" data-i18n="hero.sub">
+          Vanila is a storefront of packaged digital ventures —
+          each one shipped with positioning, launch logic and the key operating metrics
+          you need to decide in minutes, not weeks.
+        </p>
+
+        <div class="hero__cta">
+          <a class="btn btn--solid btn--lg btn--magnetic" href="#projects" data-i18n="hero.view">View projects</a>
+          <a class="btn btn--ghost btn--lg" href="#how" data-i18n="hero.how">How it works →</a>
+        </div>
+
+      </div>
+
+      <!-- decorative stack of cards -->
+      <div class="hero__stage" aria-hidden="true">
+        <div class="blob blob--vanila" style="width:50%;height:50%;top:-5%;right:-5%;"></div>
+        <div class="blob blob--alice"  style="width:40%;height:40%;bottom:-10%;left:-10%;"></div>
+        <div class="stack" data-stack></div>
+      </div>
+    </section>
+
+    <!-- ============== MARQUEE / trust strip ============== -->
+    <section class="marquee" aria-hidden="true">
+      <div class="marquee__track" data-marquee></div>
+    </section>
+
+    <!-- ============== WHAT IS VANILA ============== -->
+    <section class="section" id="about">
+      <div class="section__head">
+        <div class="eyebrow" data-i18n="about.eyebrow">What is Vanila</div>
+        <h2 class="section__title" data-split data-i18n="about.title">A storefront, not a catalogue.</h2>
+        <p class="section__lede" data-i18n="about.lede">
+          We don't broker abstract ideas. Every listing is a shaped asset —
+          a concept with a name, a narrative, a distribution plan and numbers that make sense.
+        </p>
+      </div>
+
+      <div class="three">
+        <article class="tile">
+          <div class="tile__num">01</div>
+          <h3 data-i18n="about.t1.title">Opinion, not volume</h3>
+          <p data-i18n="about.t1.text">Every project earns its spot. We turn down more than we list.</p>
+        </article>
+        <article class="tile tile--honeydew">
+          <div class="tile__num">02</div>
+          <h3 data-i18n="about.t2.title">Metrics, not pitches</h3>
+          <p data-i18n="about.t2.text">Entry budget, complexity, revenue potential — all in one view. No decks, no calls.</p>
+        </article>
+        <article class="tile tile--vanila">
+          <div class="tile__num">03</div>
+          <h3 data-i18n="about.t3.title">No assembly required</h3>
+          <p data-i18n="about.t3.text">Brand, positioning, content plan included. Buy and start without building from scratch.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============== PROJECTS ============== -->
+    <section class="section section--alt" id="projects">
+      <div class="section__head section__head--row">
+        <div>
+          <div class="eyebrow" data-i18n="proj.eyebrow">The collection · Spring 2026</div>
+          <h2 class="section__title" data-split data-i18n="proj.title">Projects on the shelf.</h2>
+        </div>
+        <div class="section__filter" role="tablist" aria-label="Filter projects">
+          <button class="chip chip--pill is-active" data-filter="all" role="tab" aria-selected="true" data-i18n="proj.filter.all">All</button>
+          <button class="chip chip--pill" data-filter="media" role="tab" aria-selected="false" data-i18n="proj.filter.media">Media</button>
+          <button class="chip chip--pill" data-filter="commerce" role="tab" aria-selected="false" data-i18n="proj.filter.commerce">Commerce</button>
+          <button class="chip chip--pill" data-filter="community" role="tab" aria-selected="false" data-i18n="proj.filter.community">Community</button>
+          <button class="chip chip--pill" data-filter="directory" role="tab" aria-selected="false" data-i18n="proj.filter.directory">Directory</button>
+        </div>
+      </div>
+
+      <div class="grid grid--projects" id="projectGrid" aria-live="polite">
+      </div>
+    </section>
+
+    <!-- ============== HOW IT WORKS ============== -->
+    <section class="section" id="how">
+      <div class="section__head">
+        <div class="eyebrow" data-i18n="how.eyebrow">How it works</div>
+        <h2 class="section__title" data-split data-i18n="how.title">Three steps from browsing to owning.</h2>
+      </div>
+
+      <ol class="steps">
+        <li class="steps__item">
+          <div class="steps__num">01</div>
+          <h3 data-i18n="how.s1.title">Explore</h3>
+          <p data-i18n="how.s1.text">Open the storefront and pick a project whose shape fits you.</p>
+        </li>
+        <li class="steps__item">
+          <div class="steps__num">02</div>
+          <h3 data-i18n="how.s2.title">Review</h3>
+          <p data-i18n="how.s2.text">Receive the full lot brief — assets, distribution plan, monetization logic.</p>
+        </li>
+        <li class="steps__item">
+          <div class="steps__num">03</div>
+          <h3 data-i18n="how.s3.title">Acquire</h3>
+          <p data-i18n="how.s3.text">Agree on terms and take ownership. Transfer happens cleanly, end-to-end.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============== FEATURED STATEMENTS ============== -->
+    <section class="statements">
+      <div class="statements__head">
+        <div class="eyebrow" data-i18n="stmt.eyebrow">What we stand for</div>
+        <h2 class="section__title" data-i18n="stmt.title">The principles behind every lot.</h2>
+      </div>
+      <div class="statements__grid">
+        <div class="stmt stmt--vanila">
+          <span class="stmt__kicker">01</span>
+          <h3 data-i18n="stmt1.title">Curated, not random.</h3>
+          <p data-i18n="stmt1.text">Every listing earns its spot — by point of view, not by volume.</p>
+        </div>
+        <div class="stmt stmt--blue">
+          <span class="stmt__kicker">02</span>
+          <h3 data-i18n="stmt2.title">Built for distribution.</h3>
+          <p data-i18n="stmt2.text">Each project arrives with a distribution thesis, not just a pitch deck.</p>
+        </div>
+        <div class="stmt stmt--green">
+          <span class="stmt__kicker">03</span>
+          <h3 data-i18n="stmt3.title">Sale-ready positioning.</h3>
+          <p data-i18n="stmt3.text">Name, narrative, visual language — all aligned, so the asset can trade.</p>
+        </div>
+        <div class="stmt stmt--dark">
+          <span class="stmt__kicker">04</span>
+          <h3 data-i18n="stmt4.title">Niche-first opportunities.</h3>
+          <p data-i18n="stmt4.text">We favour tight, defensible niches over crowded, generic markets.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== CONTACT / CTA ============== -->
+    <section class="cta" id="contact">
+      <div class="cta__inner">
+        <div class="cta__text">
+          <div class="eyebrow eyebrow--light" data-i18n="cta.eyebrow">Get in touch</div>
+          <h2 data-split data-i18n="cta.title">Seeing something you'd like to own?</h2>
+          <p data-i18n="cta.text">Request a lot brief, ask about a reserved project, or pitch us something for the next drop.</p>
+          <div class="cta__gift">
+            <span class="cta__gift-icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="3" y="8" width="18" height="13" rx="2"/>
+                <path d="M21 8H3V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2Z"/>
+                <path d="M12 4v17M8 4c0-1.1.9-2 2-2s2 1.5 2 3M16 4c0-1.1-.9-2-2-2s-2 1.5-2 3"/>
+              </svg>
+            </span>
+            <span data-i18n="cta.gift">Month of support included — free for anyone who reaches out through this form.</span>
+          </div>
+        </div>
+
+        <div class="cta__right">
+          <form class="cta__form" data-form novalidate>
+          <label>
+            <span data-i18n="form.name">Your name</span>
+            <input type="text" name="name" required />
+          </label>
+          <label>
+            <span data-i18n="form.telegram">Telegram</span>
+            <input type="text" name="contact" placeholder="@username" />
+          </label>
+          <label class="cta__full">
+            <span data-i18n="form.interest">I'm interested in</span>
+            <div class="select" data-select>
+              <button type="button" class="select__trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="select__value" data-i18n="form.opt.buy">Buying a listed project</span>
+                <svg class="select__caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <ul class="select__menu" role="listbox" aria-label="I'm interested in">
+                <li class="select__option" role="option" data-value="buy"     aria-selected="true"  data-i18n="form.opt.buy">Buying a listed project</li>
+                <li class="select__option" role="option" data-value="sell"    aria-selected="false" data-i18n="form.opt.sell">Selling my project via Vanila</li>
+                <li class="select__option" role="option" data-value="partner" aria-selected="false" data-i18n="form.opt.partner">Partnership / distribution</li>
+                <li class="select__option" role="option" data-value="curious" aria-selected="false" data-i18n="form.opt.curious">Just curious</li>
+              </ul>
+              <input type="hidden" name="interest" value="buy" />
+            </div>
+          </label>
+          <label class="cta__full">
+            <span data-i18n="form.note">Short note (optional)</span>
+            <textarea name="note" rows="3" data-i18n-placeholder="form.note.ph" placeholder="Which lot, what timeline, anything else we should know."></textarea>
+          </label>
+            <label class="form__consent"><input type="checkbox" name="consent" required /><span data-i18n="form.consent">I agree to the processing of personal data</span></label>
+          <div class="cta__actions">
+            <button type="submit" class="btn btn--solid btn--lg" data-i18n="form.submit">Send request</button>
+          </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============== MOBILE STICKY CTA ============== -->
+  <div class="sticky-cta" data-sticky-cta aria-hidden="true">
+    <span class="sticky-cta__label" data-i18n="sticky.label">Explore the collection</span>
+    <a class="btn" href="#projects" data-i18n="sticky.btn">View projects →</a>
+  </div>
+
+  <!-- ============== FOOTER ============== -->
+  <footer class="foot">
+    <div class="foot__top">
+      <div class="foot__brand">
+        <div class="nav__brand">
+          <span class="nav__wordmark">Vanilla</span>
+        </div>
+        <p data-i18n="foot.tagline">A storefront of ready-to-buy digital projects.<br />Curated, packaged, and priced to act on.</p>
+      </div>
+
+      <div class="foot__cols">
+        <div>
+          <h4 data-i18n="foot.col1">Explore</h4>
+          <a href="#projects" data-i18n="nav.projects">Projects</a>
+          <a href="#how" data-i18n="nav.how">How it works</a>
+          <a href="#about" data-i18n="nav.about">About</a>
+        </div>
+        <div>
+          <h4 data-i18n="foot.col2">Work with us</h4>
+          <a href="#contact" data-i18n="foot.buy">Buy a project</a>
+          <a href="#contact" data-i18n="foot.sell">Sell your project</a>
+          <a href="#contact" data-i18n="foot.partnerships">Partnerships</a>
+        </div>
+        <div>
+          <h4 data-i18n="foot.col3">Contact</h4>
+          <a href="https://t.me/nser_ru" target="_blank" rel="noopener" class="foot__tg"><svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.833.941z"/></svg>t.me/nser_ru</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot__bottom">
+      <span data-i18n="foot.copy">© 2026 Vanila. All listings shown are indicative.</span>
+      <span data-i18n="foot.note">Projects on display are concepts — every deal is individually structured.</span>
+    </div>
+  </footer>
+
+  <script src="projects-data.js" defer></script>
+  <script src="script.js?v=6" defer></script>
+</body>
+</html>

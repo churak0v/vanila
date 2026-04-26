@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Vanila Admin</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0e0e10; --surface: #18181b; --border: #2a2a2e;
+      --ink: #f4f4f5; --mute: #71717a; --accent: #eef0a3;
+      --red: #f87171; --green: #6ecf87; --radius: 10px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    body { background: var(--bg); color: var(--ink); min-height: 100vh; }
+
+    /* LOGIN */
+    .login {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; padding: 24px;
+    }
+    .login__box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 40px; width: 100%; max-width: 360px;
+    }
+    .login__box h1 { font-size: 22px; margin-bottom: 6px; }
+    .login__box p { color: var(--mute); font-size: 14px; margin-bottom: 28px; }
+    .login__box input {
+      width: 100%; padding: 11px 14px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      color: var(--ink); font-size: 15px; margin-bottom: 12px;
+    }
+    .login__box input:focus { outline: none; border-color: var(--accent); }
+    .login__error { color: var(--red); font-size: 13px; margin-bottom: 10px; min-height: 18px; }
+
+    /* LAYOUT */
+    .app { display: none; }
+    .app.visible { display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 28px; border-bottom: 1px solid var(--border);
+      background: var(--surface); position: sticky; top: 0; z-index: 10;
+    }
+    .topbar__brand { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+    .topbar__brand span { color: var(--accent); }
+    .topbar__logout { background: none; border: 1px solid var(--border); color: var(--mute);
+      padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+    .topbar__logout:hover { border-color: var(--ink); color: var(--ink); }
+
+    .main { padding: 32px 28px; max-width: 1100px; margin: 0 auto; width: 100%; }
+    .page-title { font-size: 26px; font-weight: 600; margin-bottom: 6px; }
+    .page-sub { color: var(--mute); font-size: 14px; margin-bottom: 32px; }
+
+    /* ADD BUTTON */
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+      border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;
+      border: none; transition: opacity .15s; }
+    .btn:hover { opacity: .85; }
+    .btn--accent { background: var(--accent); color: #111; }
+    .btn--ghost { background: transparent; border: 1px solid var(--border); color: var(--ink); }
+    .btn--danger { background: rgba(248,113,113,.15); border: 1px solid rgba(248,113,113,.3);
+      color: var(--red); }
+
+    /* PROJECTS TABLE */
+    .projects-grid { display: flex; flex-direction: column; gap: 12px; }
+    .project-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px 24px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .project-card__info h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .project-card__meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .chip {
+      font-size: 11px; padding: 3px 10px; border-radius: 100px;
+      border: 1px solid var(--border); color: var(--mute);
+    }
+    .chip--green { border-color: rgba(110,207,135,.3); color: var(--green); background: rgba(110,207,135,.08); }
+    .chip--yellow { border-color: rgba(239,240,163,.3); color: var(--accent); background: rgba(239,240,163,.08); }
+    .chip--red { border-color: rgba(248,113,113,.3); color: var(--red); background: rgba(248,113,113,.08); }
+    .project-card__actions { display: flex; gap: 8px; }
+    .project-card__actions .btn { flex: 1; justify-content: center; }
+    @media (min-width: 600px) {
+      .project-card { flex-direction: row; align-items: center; }
+      .project-card__info { flex: 1; }
+      .project-card__actions .btn { flex: none; }
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7);
+      z-index: 100; align-items: center; justify-content: center; padding: 24px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 32px; width: 100%; max-width: 580px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal h2 { font-size: 20px; margin-bottom: 24px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 12px; color: var(--mute); letter-spacing: .04em; text-transform: uppercase; }
+    .field input, .field select, .field textarea {
+      padding: 10px 12px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      color: var(--ink); font-size: 14px; font-family: inherit;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none; border-color: var(--accent);
+    }
+    .field textarea { resize: vertical; min-height: 72px; }
+    .field select option { background: var(--bg); }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+    .section-label {
+      font-size: 11px; color: var(--mute); letter-spacing: .06em;
+      text-transform: uppercase; margin: 20px 0 10px;
+      padding-bottom: 8px; border-bottom: 1px solid var(--border);
+      grid-column: 1 / -1;
+    }
+    .scores-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; grid-column: 1 / -1; }
+    .scores-row .field label { font-size: 11px; }
+
+    /* CUSTOM SELECT */
+    .cselect { position: relative; }
+    .cselect__trigger {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      color: var(--ink); font-size: 14px; font-family: inherit;
+      cursor: pointer; text-align: left; gap: 8px;
+      transition: border-color .15s;
+    }
+    .cselect__trigger:focus { outline: none; border-color: var(--accent); }
+    .cselect[data-open] .cselect__trigger { border-color: var(--accent); }
+    .cselect__trigger svg { flex-shrink: 0; color: var(--mute); transition: transform .2s; }
+    .cselect[data-open] .cselect__trigger svg { transform: rotate(180deg); }
+    .cselect__val { display: flex; align-items: center; gap: 8px; }
+    .cselect__dot {
+      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+    }
+    .cselect__menu {
+      display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+      background: #1f1f23; border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; z-index: 50;
+      box-shadow: 0 8px 24px rgba(0,0,0,.5);
+    }
+    .cselect[data-open] .cselect__menu { display: block; }
+    .cselect__option {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 12px; font-size: 14px; cursor: pointer;
+      transition: background .12s; color: var(--ink);
+    }
+    .cselect__option:hover, .cselect__option.is-focused { background: rgba(255,255,255,.06); }
+    .cselect__option[aria-selected="true"] { color: var(--accent); }
+    .cselect__option[aria-selected="true"]::after {
+      content: '✓'; margin-left: auto; font-size: 12px;
+    }
+
+    /* PAGE LANG TABS */
+    .page-lang-tabs { display: flex; gap: 6px; margin-bottom: 4px; }
+    .page-lang-tab {
+      padding: 5px 16px; border-radius: 8px; font-size: 13px; font-weight: 500;
+      border: 1px solid var(--border); background: transparent; color: var(--mute); cursor: pointer;
+      transition: all .15s;
+    }
+    .page-lang-tab.is-active { background: var(--accent); color: #111; border-color: var(--accent); }
+    .section-sublabel {
+      font-size: 12px; color: var(--accent); letter-spacing: .05em;
+      text-transform: uppercase; margin: 16px 0 6px;
+      grid-column: 1 / -1; font-weight: 600;
+    }
+    .lang-badge { font-size: 10px; padding: 1px 6px; border-radius: 4px; font-weight: 600; letter-spacing: .04em; }
+    .ru-badge { background: rgba(239,240,163,.15); color: var(--accent); }
+    .en-badge { background: rgba(110,207,135,.15); color: var(--green); }
+
+    /* EMPTY */
+    .empty { text-align: center; padding: 60px 20px; color: var(--mute); }
+    .empty svg { opacity: .3; margin-bottom: 12px; }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 200;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 18px; font-size: 14px;
+      transform: translateY(80px); opacity: 0;
+      transition: transform .3s, opacity .3s;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast--ok { border-color: rgba(110,207,135,.4); color: var(--green); }
+    .toast--err { border-color: rgba(248,113,113,.4); color: var(--red); }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div class="login" id="loginScreen">
+  <div class="login__box">
+    <h1>Vanila Admin</h1>
+    <p>Введите пароль для входа</p>
+    <input type="password" id="pwInput" placeholder="Пароль" />
+    <div class="login__error" id="loginError"></div>
+    <button class="btn btn--accent" style="width:100%" onclick="doLogin()">Войти</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <div class="topbar">
+    <div class="topbar__brand">Vanila <span>Admin</span></div>
+    <button class="topbar__logout" onclick="logout()">Выйти</button>
+  </div>
+  <div class="main">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <div>
+        <div class="page-title">Проекты</div>
+        <div class="page-sub" id="projectCount"></div>
+      </div>
+      <button class="btn btn--accent" onclick="openAddModal()">+ Добавить проект</button>
+    </div>
+    <div class="projects-grid" id="projectsGrid"></div>
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 id="modalTitle">Новый проект</h2>
+    <div class="form-grid">
+      <div class="section-label">Основное</div>
+      <div class="field full">
+        <label>ID (slug) *</label>
+        <input id="f_id" placeholder="my-project" />
+      </div>
+      <div class="field">
+        <label>Название (EN)</label>
+        <input id="f_title_en" placeholder="My Project" />
+      </div>
+      <div class="field">
+        <label>Название (RU)</label>
+        <input id="f_title_ru" placeholder="Мой проект" />
+      </div>
+      <div class="field">
+        <label>Цвет карточки</label>
+        <div class="cselect" id="f_color_wrap">
+          <input type="hidden" id="f_color" value="alice" />
+          <button class="cselect__trigger" type="button">
+            <span class="cselect__val">
+              <span class="cselect__dot" style="background:#a8c5da"></span>
+              <span class="cselect__text">Alice (голубой)</span>
+            </span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="cselect__menu">
+            <div class="cselect__option" data-value="alice" aria-selected="true">
+              <span class="cselect__dot" style="background:#a8c5da"></span> Alice (голубой)
+            </div>
+            <div class="cselect__option" data-value="green">
+              <span class="cselect__dot" style="background:#6ecf87"></span> Green (зелёный)
+            </div>
+            <div class="cselect__option" data-value="vanila">
+              <span class="cselect__dot" style="background:#eef0a3"></span> Vanila (жёлтый)
+            </div>
+            <div class="cselect__option" data-value="honey">
+              <span class="cselect__dot" style="background:#f0d080"></span> Honey (медовый)
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Статус</label>
+        <div class="cselect" id="f_status_wrap">
+          <input type="hidden" id="f_status" value="available" />
+          <button class="cselect__trigger" type="button">
+            <span class="cselect__val">
+              <span class="cselect__dot" style="background:#6ecf87"></span>
+              <span class="cselect__text">Доступен</span>
+            </span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="cselect__menu">
+            <div class="cselect__option" data-value="available" aria-selected="true">
+              <span class="cselect__dot" style="background:#6ecf87"></span> Доступен
+            </div>
+            <div class="cselect__option" data-value="coming">
+              <span class="cselect__dot" style="background:#eef0a3"></span> Скоро
+            </div>
+            <div class="cselect__option" data-value="reserved">
+              <span class="cselect__dot" style="background:#f87171"></span> Резерв
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="field full">
+        <label>Тэглайн (RU)</label>
+        <textarea id="f_tagline_ru" placeholder="Краткое описание проекта..."></textarea>
+      </div>
+      <div class="field full">
+        <label>Тэглайн (EN)</label>
+        <textarea id="f_tagline_en" placeholder="Short project description..."></textarea>
+      </div>
+
+      <div class="section-label">Финансы</div>
+      <div class="field">
+        <label>Входной бюджет</label>
+        <input id="f_budget" placeholder="$10k – $20k" />
+      </div>
+      <div class="field">
+        <label>Доход / мес</label>
+        <input id="f_revenue" placeholder="$1k – $3k" />
+      </div>
+
+      <div class="section-label">Hero-карточка</div>
+      <div class="field full">
+        <label>Hero заголовок (RU)</label>
+        <input id="f_hero_ru" placeholder="..." />
+      </div>
+      <div class="field full">
+        <label>Hero заголовок (EN)</label>
+        <input id="f_hero_en" placeholder="..." />
+      </div>
+      <div class="field full">
+        <label>Описание «Почему» (RU)</label>
+        <textarea id="f_why_ru" placeholder="..."></textarea>
+      </div>
+      <div class="field full">
+        <label>Описание «Почему» (EN)</label>
+        <textarea id="f_why_en" placeholder="..."></textarea>
+      </div>
+
+      <div class="section-label">Метрики (1–5)</div>
+      <div class="scores-row">
+        <div class="field"><label>Автономность</label><input id="f_s_autonomy" type="number" min="1" max="5" value="3"/></div>
+        <div class="field"><label>Сложность запуска</label><input id="f_s_complexity" type="number" min="1" max="5" value="3"/></div>
+        <div class="field"><label>Потенциал выручки</label><input id="f_s_revenue" type="number" min="1" max="5" value="3"/></div>
+        <div class="field"><label>Масштабируемость</label><input id="f_s_scalability" type="number" min="1" max="5" value="3"/></div>
+      </div>
+
+      <!-- PAGE CONTENT -->
+      <div class="section-label" style="margin-top:28px">Контент страницы проекта</div>
+      <div class="full" style="grid-column:1/-1">
+        <div class="page-lang-tabs">
+          <button class="page-lang-tab is-active" data-page-lang="ru" type="button">RU</button>
+          <button class="page-lang-tab" data-page-lang="en" type="button">EN</button>
+        </div>
+      </div>
+
+      <!-- Section 1 -->
+      <div class="section-sublabel full">Что это за проект</div>
+      <div class="field full"><label>Заголовок <span class="lang-badge ru-badge">RU</span></label><input id="f_s1h_ru" placeholder="Что это за проект"/></div>
+      <div class="field full en-field" style="display:none"><label>Заголовок <span class="lang-badge en-badge">EN</span></label><input id="f_s1h_en" placeholder="What this project is"/></div>
+      <div class="field full"><label>Параграф 1 <span class="lang-badge ru-badge">RU</span></label><textarea id="f_s1p1_ru"></textarea></div>
+      <div class="field full en-field" style="display:none"><label>Параграф 1 <span class="lang-badge en-badge">EN</span></label><textarea id="f_s1p1_en"></textarea></div>
+      <div class="field full"><label>Параграф 2 <span class="lang-badge ru-badge">RU</span></label><textarea id="f_s1p2_ru"></textarea></div>
+      <div class="field full en-field" style="display:none"><label>Параграф 2 <span class="lang-badge en-badge">EN</span></label><textarea id="f_s1p2_en"></textarea></div>
+
+      <!-- Section 2 -->
+      <div class="section-sublabel full">Что включено в лот</div>
+      <div class="field full"><label>Заголовок <span class="lang-badge ru-badge">RU</span></label><input id="f_s2h_ru" placeholder="Что включено в лот"/></div>
+      <div class="field full en-field" style="display:none"><label>Заголовок <span class="lang-badge en-badge">EN</span></label><input id="f_s2h_en" placeholder="What's included in the lot"/></div>
+      <div class="field full"><label>Пункты через новую строку <span class="lang-badge ru-badge">RU</span></label><textarea id="f_s2items_ru" style="min-height:120px"></textarea></div>
+      <div class="field full en-field" style="display:none"><label>Items (one per line) <span class="lang-badge en-badge">EN</span></label><textarea id="f_s2items_en" style="min-height:120px"></textarea></div>
+
+      <!-- Section 3 -->
+      <div class="section-sublabel full">Как монетизируется</div>
+      <div class="field full"><label>Заголовок <span class="lang-badge ru-badge">RU</span></label><input id="f_s3h_ru" placeholder="Как монетизируется"/></div>
+      <div class="field full en-field" style="display:none"><label>Заголовок <span class="lang-badge en-badge">EN</span></label><input id="f_s3h_en" placeholder="How it monetizes"/></div>
+      <div class="field full"><label>Описание <span class="lang-badge ru-badge">RU</span></label><textarea id="f_s3p_ru"></textarea></div>
+      <div class="field full en-field" style="display:none"><label>Описание <span class="lang-badge en-badge">EN</span></label><textarea id="f_s3p_en"></textarea></div>
+
+      <!-- Section 4 -->
+      <div class="section-sublabel full">Для кого</div>
+      <div class="field full"><label>Заголовок <span class="lang-badge ru-badge">RU</span></label><input id="f_s4h_ru" placeholder="Для кого"/></div>
+      <div class="field full en-field" style="display:none"><label>Заголовок <span class="lang-badge en-badge">EN</span></label><input id="f_s4h_en" placeholder="Who it's for"/></div>
+      <div class="field full"><label>Описание <span class="lang-badge ru-badge">RU</span></label><textarea id="f_s4p_ru"></textarea></div>
+      <div class="field full en-field" style="display:none"><label>Описание <span class="lang-badge en-badge">EN</span></label><textarea id="f_s4p_en"></textarea></div>
+
+      <!-- Section 5 -->
+      <div class="section-sublabel full">Почему сейчас</div>
+      <div class="field full"><label>Заголовок <span class="lang-badge ru-badge">RU</span></label><input id="f_s5h_ru" placeholder="Почему сейчас"/></div>
+      <div class="field full en-field" style="display:none"><label>Заголовок <span class="lang-badge en-badge">EN</span></label><input id="f_s5h_en" placeholder="Why now"/></div>
+      <div class="field full"><label>Описание <span class="lang-badge ru-badge">RU</span></label><textarea id="f_s5p_ru"></textarea></div>
+      <div class="field full en-field" style="display:none"><label>Описание <span class="lang-badge en-badge">EN</span></label><textarea id="f_s5p_en"></textarea></div>
+
+      <!-- CTA -->
+      <div class="section-sublabel full">CTA на странице</div>
+      <div class="field"><label>Заголовок CTA <span class="lang-badge ru-badge">RU</span></label><input id="f_ctaTitle_ru"/></div>
+      <div class="field en-field" style="display:none"><label>CTA Title <span class="lang-badge en-badge">EN</span></label><input id="f_ctaTitle_en"/></div>
+      <div class="field"><label>Текст CTA <span class="lang-badge ru-badge">RU</span></label><input id="f_ctaText_ru"/></div>
+      <div class="field en-field" style="display:none"><label>CTA Text <span class="lang-badge en-badge">EN</span></label><input id="f_ctaText_en"/></div>
+      <div class="field"><label>Кнопка CTA <span class="lang-badge ru-badge">RU</span></label><input id="f_ctaBtn_ru"/></div>
+      <div class="field en-field" style="display:none"><label>CTA Button <span class="lang-badge en-badge">EN</span></label><input id="f_ctaBtn_en"/></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn--ghost" onclick="closeModal()">Отмена</button>
+      <button class="btn btn--accent" onclick="saveProject()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = '/api';
+  let token = sessionStorage.getItem('vanila_admin_token');
+  let editingId = null;
+
+  // ---- Page lang tabs ----
+  document.querySelectorAll('[data-page-lang]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const lang = btn.dataset.pageLang;
+      document.querySelectorAll('[data-page-lang]').forEach(b => b.classList.toggle('is-active', b === btn));
+      // show/hide fields
+      document.querySelectorAll('.ru-badge').forEach(el => {
+        el.closest('.field, .field.full').style.display = lang === 'ru' ? '' : 'none';
+      });
+      document.querySelectorAll('.en-field').forEach(el => {
+        el.style.display = lang === 'en' ? '' : 'none';
+      });
+    });
+  });
+
+  // ---- Custom select init ----
+  function initCselects() {
+    document.querySelectorAll('.cselect').forEach(cs => {
+      const trigger  = cs.querySelector('.cselect__trigger');
+      const input    = cs.querySelector('input[type="hidden"]');
+      const options  = cs.querySelectorAll('.cselect__option');
+      const textEl   = cs.querySelector('.cselect__text');
+      const dotEl    = cs.querySelector('.cselect__val .cselect__dot');
+
+      const open  = () => cs.setAttribute('data-open', '');
+      const close = () => cs.removeAttribute('data-open');
+      const pick  = (opt) => {
+        options.forEach(o => o.setAttribute('aria-selected', o === opt ? 'true' : 'false'));
+        input.value  = opt.dataset.value;
+        textEl.textContent = opt.textContent.trim();
+        const optDot = opt.querySelector('.cselect__dot');
+        if (optDot && dotEl) dotEl.style.background = optDot.style.background;
+        close();
+      };
+
+      trigger.addEventListener('click', e => {
+        e.stopPropagation();
+        cs.hasAttribute('data-open') ? close() : open();
+      });
+      options.forEach(opt => opt.addEventListener('click', e => { e.stopPropagation(); pick(opt); }));
+      document.addEventListener('click', e => { if (!cs.contains(e.target)) close(); });
+    });
+  }
+  initCselects();
+
+  function setCselect(wrapId, value) {
+    const cs = document.getElementById(wrapId);
+    if (!cs) return;
+    const opt = cs.querySelector(`.cselect__option[data-value="${value}"]`);
+    if (opt) {
+      const input  = cs.querySelector('input[type="hidden"]');
+      const textEl = cs.querySelector('.cselect__text');
+      const dotEl  = cs.querySelector('.cselect__val .cselect__dot');
+      cs.querySelectorAll('.cselect__option').forEach(o => o.setAttribute('aria-selected', o === opt ? 'true' : 'false'));
+      input.value = value;
+      textEl.textContent = opt.textContent.trim();
+      const optDot = opt.querySelector('.cselect__dot');
+      if (optDot && dotEl) dotEl.style.background = optDot.style.background;
+    }
+  }
+
+  if (token) showApp();
+
+  document.getElementById('pwInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+
+  async function doLogin() {
+    const pw = document.getElementById('pwInput').value;
+    const err = document.getElementById('loginError');
+    err.textContent = '';
+    try {
+      const r = await fetch(`${API}/login`, {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ password: pw })
+      });
+      const d = await r.json();
+      if (!r.ok) { err.textContent = 'Неверный пароль'; return; }
+      token = d.token;
+      sessionStorage.setItem('vanila_admin_token', token);
+      showApp();
+    } catch(e) { err.textContent = 'Ошибка соединения'; }
+  }
+
+  function logout() {
+    sessionStorage.removeItem('vanila_admin_token');
+    token = null;
+    document.getElementById('app').classList.remove('visible');
+    document.getElementById('loginScreen').style.display = 'flex';
+  }
+
+  function showApp() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').classList.add('visible');
+    loadProjects();
+  }
+
+  async function loadProjects() {
+    const r = await fetch(`${API}/projects`);
+    const projects = await r.json();
+    renderProjects(projects);
+  }
+
+  function statusChip(s) {
+    if (s === 'available') return '<span class="chip chip--green">Доступен</span>';
+    if (s === 'coming')    return '<span class="chip chip--yellow">Скоро</span>';
+    if (s === 'reserved')  return '<span class="chip chip--red">Резерв</span>';
+    return `<span class="chip">${s}</span>`;
+  }
+
+  function renderProjects(projects) {
+    const grid = document.getElementById('projectsGrid');
+    document.getElementById('projectCount').textContent = `${projects.length} проект${projects.length === 1 ? '' : projects.length < 5 ? 'а' : 'ов'}`;
+    if (!projects.length) {
+      grid.innerHTML = '<div class="empty"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 9h6M9 12h6M9 15h4"/></svg><p>Нет проектов</p></div>';
+      return;
+    }
+    grid.innerHTML = projects.map(p => `
+      <div class="project-card">
+        <div class="project-card__info">
+          <h3>${p.title?.ru || p.title?.en || p.id}</h3>
+          <div style="color:#71717a;font-size:13px;margin-top:2px">${p.tagline?.ru || ''}</div>
+          <div class="project-card__meta">
+            ${statusChip(p.status)}
+            <span class="chip">${p.budget}</span>
+            <span class="chip chip--green">${p.revenue} / мес</span>
+            <span class="chip">${p.id}</span>
+          </div>
+        </div>
+        <div class="project-card__actions">
+          <button class="btn btn--ghost" onclick="openEditModal('${p.id}')">Изменить</button>
+          <button class="btn btn--danger" onclick="deleteProject('${p.id}', '${p.title?.ru || p.id}')">Удалить</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function deleteProject(id, name) {
+    if (!confirm(`Удалить проект «${name}»? Это действие нельзя отменить.`)) return;
+    const r = await fetch(`${API}/projects/${id}`, {
+      method: 'DELETE', headers: {'x-admin-token': token}
+    });
+    if (r.ok) { toast('Проект удалён', 'ok'); loadProjects(); }
+    else toast('Ошибка удаления', 'err');
+  }
+
+  function openAddModal() {
+    editingId = null;
+    document.getElementById('modalTitle').textContent = 'Новый проект';
+    clearForm();
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  async function openEditModal(id) {
+    const r = await fetch(`${API}/projects`);
+    const projects = await r.json();
+    const p = projects.find(x => x.id === id);
+    if (!p) return;
+    editingId = id;
+    document.getElementById('modalTitle').textContent = 'Редактировать проект';
+    document.getElementById('f_id').value = p.id;
+    document.getElementById('f_id').disabled = true;
+    document.getElementById('f_title_en').value = p.title?.en || '';
+    document.getElementById('f_title_ru').value = p.title?.ru || '';
+    setCselect('f_color_wrap', p.color || 'alice');
+    setCselect('f_status_wrap', p.status || 'available');
+    document.getElementById('f_tagline_ru').value = p.tagline?.ru || '';
+    document.getElementById('f_tagline_en').value = p.tagline?.en || '';
+    document.getElementById('f_budget').value = p.budget || '';
+    document.getElementById('f_revenue').value = p.revenue || '';
+    document.getElementById('f_hero_ru').value = p.heroTitle?.ru || '';
+    document.getElementById('f_hero_en').value = p.heroTitle?.en || '';
+    document.getElementById('f_why_ru').value = p.why?.ru || '';
+    document.getElementById('f_why_en').value = p.why?.en || '';
+    document.getElementById('f_s_autonomy').value = p.scores?.autonomy || 3;
+    document.getElementById('f_s_complexity').value = p.scores?.complexity || 3;
+    document.getElementById('f_s_revenue').value = p.scores?.revenue || 3;
+    document.getElementById('f_s_scalability').value = p.scores?.scalability || 3;
+    // Page content
+    document.getElementById('f_s1h_ru').value   = p.s1?.h?.ru   || '';
+    document.getElementById('f_s1h_en').value   = p.s1?.h?.en   || '';
+    document.getElementById('f_s1p1_ru').value  = p.s1?.p1?.ru  || '';
+    document.getElementById('f_s1p1_en').value  = p.s1?.p1?.en  || '';
+    document.getElementById('f_s1p2_ru').value  = p.s1?.p2?.ru  || '';
+    document.getElementById('f_s1p2_en').value  = p.s1?.p2?.en  || '';
+    document.getElementById('f_s2h_ru').value   = p.s2?.h?.ru   || '';
+    document.getElementById('f_s2h_en').value   = p.s2?.h?.en   || '';
+    document.getElementById('f_s2items_ru').value = (p.s2?.items?.ru || []).join('\n');
+    document.getElementById('f_s2items_en').value = (p.s2?.items?.en || []).join('\n');
+    document.getElementById('f_s3h_ru').value   = p.s3?.h?.ru   || '';
+    document.getElementById('f_s3h_en').value   = p.s3?.h?.en   || '';
+    document.getElementById('f_s3p_ru').value   = p.s3?.p?.ru   || '';
+    document.getElementById('f_s3p_en').value   = p.s3?.p?.en   || '';
+    document.getElementById('f_s4h_ru').value   = p.s4?.h?.ru   || '';
+    document.getElementById('f_s4h_en').value   = p.s4?.h?.en   || '';
+    document.getElementById('f_s4p_ru').value   = p.s4?.p?.ru   || '';
+    document.getElementById('f_s4p_en').value   = p.s4?.p?.en   || '';
+    document.getElementById('f_s5h_ru').value   = p.s5?.h?.ru   || '';
+    document.getElementById('f_s5h_en').value   = p.s5?.h?.en   || '';
+    document.getElementById('f_s5p_ru').value   = p.s5?.p?.ru   || '';
+    document.getElementById('f_s5p_en').value   = p.s5?.p?.en   || '';
+    document.getElementById('f_ctaTitle_ru').value = p.ctaTitle?.ru || '';
+    document.getElementById('f_ctaTitle_en').value = p.ctaTitle?.en || '';
+    document.getElementById('f_ctaText_ru').value  = p.ctaText?.ru  || '';
+    document.getElementById('f_ctaText_en').value  = p.ctaText?.en  || '';
+    document.getElementById('f_ctaBtn_ru').value   = p.ctaBtn?.ru   || '';
+    document.getElementById('f_ctaBtn_en').value   = p.ctaBtn?.en   || '';
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    document.getElementById('f_id').disabled = false;
+    editingId = null;
+  }
+
+  const PAGE_FIELDS = [
+    'f_s1h_ru','f_s1h_en','f_s1p1_ru','f_s1p1_en','f_s1p2_ru','f_s1p2_en',
+    'f_s2h_ru','f_s2h_en','f_s2items_ru','f_s2items_en',
+    'f_s3h_ru','f_s3h_en','f_s3p_ru','f_s3p_en',
+    'f_s4h_ru','f_s4h_en','f_s4p_ru','f_s4p_en',
+    'f_s5h_ru','f_s5h_en','f_s5p_ru','f_s5p_en',
+    'f_ctaTitle_ru','f_ctaTitle_en','f_ctaText_ru','f_ctaText_en','f_ctaBtn_ru','f_ctaBtn_en'
+  ];
+
+  function clearForm() {
+    ['f_id','f_title_en','f_title_ru','f_tagline_ru','f_tagline_en',
+     'f_budget','f_revenue','f_hero_ru','f_hero_en','f_why_ru','f_why_en',
+     ...PAGE_FIELDS].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    setCselect('f_color_wrap', 'alice');
+    setCselect('f_status_wrap', 'available');
+    ['f_s_autonomy','f_s_complexity','f_s_revenue','f_s_scalability'].forEach(id => {
+      document.getElementById(id).value = 3;
+    });
+    document.getElementById('f_id').disabled = false;
+  }
+
+  async function saveProject() {
+    const id = document.getElementById('f_id').value.trim();
+    if (!id) { toast('Введите ID проекта', 'err'); return; }
+    const data = {
+      id,
+      slug: id,
+      color: document.getElementById('f_color').value,
+      status: document.getElementById('f_status').value,
+      title: { en: document.getElementById('f_title_en').value, ru: document.getElementById('f_title_ru').value },
+      tagline: { en: document.getElementById('f_tagline_en').value, ru: document.getElementById('f_tagline_ru').value },
+      budget: document.getElementById('f_budget').value,
+      revenue: document.getElementById('f_revenue').value,
+      heroTitle: { en: document.getElementById('f_hero_en').value, ru: document.getElementById('f_hero_ru').value },
+      why: { en: document.getElementById('f_why_en').value, ru: document.getElementById('f_why_ru').value },
+      scores: {
+        autonomy: +document.getElementById('f_s_autonomy').value,
+        complexity: +document.getElementById('f_s_complexity').value,
+        revenue: +document.getElementById('f_s_revenue').value,
+        scalability: +document.getElementById('f_s_scalability').value,
+      },
+      s1: {
+        h:  { ru: document.getElementById('f_s1h_ru').value,  en: document.getElementById('f_s1h_en').value },
+        p1: { ru: document.getElementById('f_s1p1_ru').value, en: document.getElementById('f_s1p1_en').value },
+        p2: { ru: document.getElementById('f_s1p2_ru').value, en: document.getElementById('f_s1p2_en').value },
+      },
+      s2: {
+        h: { ru: document.getElementById('f_s2h_ru').value, en: document.getElementById('f_s2h_en').value },
+        items: {
+          ru: document.getElementById('f_s2items_ru').value.split('\n').map(s=>s.trim()).filter(Boolean),
+          en: document.getElementById('f_s2items_en').value.split('\n').map(s=>s.trim()).filter(Boolean),
+        }
+      },
+      s3: { h: { ru: document.getElementById('f_s3h_ru').value, en: document.getElementById('f_s3h_en').value }, p: { ru: document.getElementById('f_s3p_ru').value, en: document.getElementById('f_s3p_en').value } },
+      s4: { h: { ru: document.getElementById('f_s4h_ru').value, en: document.getElementById('f_s4h_en').value }, p: { ru: document.getElementById('f_s4p_ru').value, en: document.getElementById('f_s4p_en').value } },
+      s5: { h: { ru: document.getElementById('f_s5h_ru').value, en: document.getElementById('f_s5h_en').value }, p: { ru: document.getElementById('f_s5p_ru').value, en: document.getElementById('f_s5p_en').value } },
+      ctaTitle: { ru: document.getElementById('f_ctaTitle_ru').value, en: document.getElementById('f_ctaTitle_en').value },
+      ctaText:  { ru: document.getElementById('f_ctaText_ru').value,  en: document.getElementById('f_ctaText_en').value },
+      ctaBtn:   { ru: document.getElementById('f_ctaBtn_ru').value,   en: document.getElementById('f_ctaBtn_en').value },
+    };
+    const method = editingId ? 'PUT' : 'POST';
+    const url = editingId ? `${API}/projects/${editingId}` : `${API}/projects`;
+    const r = await fetch(url, {
+      method, headers: {'Content-Type':'application/json','x-admin-token': token},
+      body: JSON.stringify(data)
+    });
+    if (r.ok) {
+      toast(editingId ? 'Проект обновлён' : 'Проект добавлен', 'ok');
+      closeModal(); loadProjects();
+    } else {
+      const e = await r.json();
+      toast(e.error || 'Ошибка сохранения', 'err');
+    }
+  }
+
+  document.getElementById('modalOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  });
+
+  let toastTimer;
+  function toast(msg, type = 'ok') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = `toast toast--${type} show`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>
